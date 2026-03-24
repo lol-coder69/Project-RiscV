@@ -10,7 +10,7 @@ case(ALUOp)
 2'b00:ALU_control = 7'b00_00011; //Memory fetch(force add)
 2'b01:ALU_control = 7'b00_00111; //Branch (force subtract to use the zero flag)
 
-2'b10:begin //R-typr or I-type
+2'b10:begin //R-type or I-type
 case(func3)
 3'b000:begin
 if(func7_5)
