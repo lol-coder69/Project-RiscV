@@ -3,15 +3,13 @@ input [31:0] a,
 input [31:0] b,
 input [6:0] opcode, //7 bit opcode
 output reg [31:0]res,
-output reg [31:0]res_High,
 output reg zf, //zero flag
 output reg sf, //sign flag
 output reg cf, //carry flag
 output reg lt, //less than
 output reg gt, //greater than
 output reg ult, //less than (for unsigned integers)
-output reg ugt, //greater than (for unsigned integers)
-output reg eq //equal to
+output reg ugt //greater than (for unsigned integers)
 );
 
 localparam Add = 7'b000_0000;
@@ -41,10 +39,8 @@ assign USnProd = ($signed(a)*$signed({1'b0,b}));
 
 always@(*)begin
 cf = 1'b0;
-res_High = 32'd0;
 
 //Comparison Flags
-eq = (a==b);
 lt  = ($signed(a) < $signed(b)); 
 gt  = ($signed(a) > $signed(b));
 ult = (a < b); 
@@ -72,7 +68,7 @@ Asl:res = $signed(a) <<< b[4:0];
 Slt:res = {31'd0,lt};
 SltU:res = {31'd0,ult};
 
-//RV32I Multiplication Operations
+//RV32M Multiplication Operations
 imul:res = Prod[31:0];
 imul_h:res = SnProd[63:32];
 imul_hsU:res = USnProd[63:32];
@@ -82,7 +78,7 @@ default:res = 32'd0;//Default case to prevent latches
 endcase
 
 zf = (res == 32'd0)?1'b1:1'b0;
-sf = res;
+sf = res[31];
 
 end
 endmodule
