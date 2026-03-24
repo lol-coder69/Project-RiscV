@@ -29,13 +29,17 @@ localparam imul_h = 7'b001_0001;
 localparam imul_hsU = 7'b001_0010;
 localparam imul_hU = 7'b001_0011;
 
-wire [63:0] Prod;
-wire [63:0] SnProd;
-wire [63:0] USnProd;
+// Determine if operands should be sign-extended based on opcode
+wire a_signed = (opcode == imul_h) || (opcode == imul_hsU);
+wire b_signed = (opcode == imul_h);
 
-assign Prod = (a*b);
-assign SnProd = ($signed(a)*$signed(b));
-assign USnProd = ($signed(a)*$signed({1'b0,b}));
+// Create 33-bit operands. 
+// If signed, replicate the sign bit (a[31]/b[31]). If unsigned, pad with 0.
+wire signed [32:0] imul_a = {a_signed&a[31], a};
+wire signed [32:0] imul_b = {b_signed&b[31], b};
+
+// Perform a SINGLE 66-bit signed multiplication
+wire signed [65:0] Prod = (imul_a*imul_b);
 
 always@(*)begin
 cf = 1'b0;
@@ -69,10 +73,10 @@ Slt:res = {31'd0,lt};
 SltU:res = {31'd0,ult};
 
 //RV32M Multiplication Operations
-imul:res = Prod[31:0];
-imul_h:res = SnProd[63:32];
-imul_hsU:res = USnProd[63:32];
-imul_hU:res = Prod[63:32];
+imul:res = Prod[31:0]; // Lower 32 bits are the same for signed/unsigned
+imul_h:res = Prod[63:32]; // High 32 bits (Signed x Signed)
+imul_hsU:res = Prod[63:32]; // High 32 bits (Signed x Unsigned)
+imul_hU:res = Prod[63:32]; // High 32 bits (Unsigned x Unsigned)
 
 default:res = 32'd0;//Default case to prevent latches
 endcase
