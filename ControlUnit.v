@@ -3,7 +3,8 @@ module ControlUnit(
     input wire rst,
     input wire [6:0] opcode,
     // Datapath Control Signals
-    output reg PCWrite,      // Enables writing to the Program Counter
+    output reg PCWrite,
+    output reg PCWrite_Cond,      // Enables writing to the Program Counter
     output reg AddrSlc,       // Selects Memory Address: 0=PC (Fetch), 1=Result (Mem)
     output reg MemWrite,     // Enables Memory Write
     output reg IRWrite,      // Enables writing to the Instruction Register
@@ -38,8 +39,10 @@ module ControlUnit(
 
     // 1. State Register (Sequential)
     always @(posedge clk) begin
-        if (rst) state <= FETCH;
-        else     state <= next_state;
+        if (rst) 
+           state <= FETCH;
+        else     
+           state <= next_state;
     end
 
     // 2. Next State Logic (Combinational)
@@ -80,7 +83,8 @@ module ControlUnit(
     // 3. Output Logic (Combinational)
     always @(*) begin
         // Default assignments to prevent unintended latches
-        PCWrite   = 1'b0;
+        PCWrite   = 1'b0; 
+        PCWrite_Cond = 1'b0;
         AddrSlc    = 1'b0;
         MemWrite  = 1'b0;
         IRWrite   = 1'b0;
@@ -138,7 +142,7 @@ module ControlUnit(
             EXECI:begin
                 ALU_SlcA = 1'b1;   // Register rs1
                 ALU_SlcB = 2'b01;  // Immediate
-                ALUOp = 2'b10;  // I-Type operation
+                ALUOp = 2'b11;  // I-Type operation
             end
             ALUWB: begin
                 Res = 2'b00; // ALU Output
@@ -149,6 +153,14 @@ module ControlUnit(
                 ALU_SlcB = 2'b00;  // Register rs2
                 ALUOp = 2'b01;  // Subtract (for comparison)
                 Res = 2'b00;
+                PCWrite_Cond = 1'b1;
+            end
+            JAL:begin
+                ALU_SlcA = 1'b0;
+                ALU_SlcB = 2'b11;
+                ALUOp = 2'b00;
+                PCWrite = 1'b1;
+                Res = 2'b10;
             end
         endcase
     end
