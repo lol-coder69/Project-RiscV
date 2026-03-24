@@ -14,71 +14,75 @@ output reg ugt, //greater than (for unsigned integers)
 output reg eq //equal to
 );
 
-wire [63:0] Product;
-wire [63:0] Sn_Product;
-assign Product = (a*b);
-assign Sn_Product = ($signed(a)*$signed(b));
+localparam Add = 7'b000_0000;
+localparam Sub = 7'b000_1000;
+localparam Lsl = 7'b000_0001; //Logical Shift Left
+localparam Slt = 7'b000_0010; //Set less than
+localparam SltU = 7'b000_0011; //Set less than(unsigned)
+localparam Xor = 7'b000_0100;
+localparam Lsr = 7'b000_0101; //Logical Shift Right
+localparam Asr = 7'b000_1101; //Arithmetic shift right
+localparam Asl = 7'b000_1111; //Arithmetic shift Left
+localparam Or = 7'b000_0110;
+localparam And = 7'b000_0111;
 
-always @(*)begin
+localparam imul = 7'b001_0000;
+localparam imul_h = 7'b001_0001;
+localparam imul_hsU = 7'b001_0010;
+localparam imul_hU = 7'b001_0011;
+
+wire [63:0] Prod;
+wire [63:0] SnProd;
+wire [63:0] USnProd;
+
+assign Prod = (a*b);
+assign SnProd = ($signed(a)*$signed(b));
+assign USnProd = ($signed(a)*$signed({1'b0,b}));
+
+always@(*)begin
 cf = 1'b0;
 res_High = 32'd0;
-eq = (a == b);
-lt = ($signed(a) < $signed(b)); 
-gt = ($signed(a) > $signed(b));
-ult = (a < b);
+
+//Comparison Flags
+eq = (a==b);
+lt  = ($signed(a) < $signed(b)); 
+gt  = ($signed(a) > $signed(b));
+ult = (a < b); 
 ugt = (a > b);
 
 case(opcode)
-//arithmetic operations
-7'b00_00000:begin
-res = Product[31:0];
-res_High = Product[63:32];
-end
-7'b00_00001:begin
-res = Sn_Product[31:0];
-res_High = Sn_Product[63:32];
-end
-7'b00_00011:res = {a+b};
-7'b00_00111:begin
-res = {a-b};
-if(a < b)begin
+//RV32I Arithmetic  and Logical operations
+Add:res = a + b;
+Sub:begin
+res = a - b;
+if(a < b)
 cf = 1'b1;
 end
-end
-7'b00_01111:res = {a+1'b1};
-7'b00_11111:res = {a-1'b1};
-7'b11_00000:res = {b-1'b1};
-7'b11_10000:res = {b+1'b1};
+And:res = a & b;
+Or:res = a | b;
+Xor:res = a ^ b;
 
-//logical operations
-7'b11_11000:res = {a&b};
-7'b11_11100:res = {a|b};
-7'b11_11110:res = {~(a&b)};
-7'b11_11111:res = {a^b};
+//RV32I Shift Operations
+Lsl:res = a << b[4:0];
+Lsr:res = a >> b[4:0];
+Asr:res = $signed(a) >>> b[4:0];
+Asl:res = $signed(a) <<< b[4:0];
 
-//shift operations
-7'b10_00000:res = {a<<b[4:0]};
-7'b10_00001:res = {a>>b[4:0]};
-7'b10_00011:res = {b<<a[4:0]};
-7'b10_00111:res = {b>>a[4:0]};
+//RV32I set less than (slt) operation
+Slt:res = {31'd0,lt};
+SltU:res = {31'd0,ult};
 
-//arithmetic shift operations
-7'b01_00000:res = {$signed(a)>>>b[4:0]};
-7'b01_00001:res = {$signed(a)<<<b[4:0]};
-7'b01_00011:res = {$signed(b)>>>a[4:0]};
-7'b01_00111:res = {$signed(b)<<<a[4:0]};
+//RV32I Multiplication Operations
+imul:res = Prod[31:0];
+imul_h:res = SnProd[63:32];
+imul_hsU:res = USnProd[63:32];
+imul_hU:res = Prod[63:32];
 
-//rotational operations
-7'b11_01000:res = {(a>>b[4:0])|(a<<(32 - b[4:0]))};
-7'b11_01100:res = {(a<<b[4:0])|(a>>(32 - b[4:0]))};
-7'b11_01110:res = {(b>>a[4:0])|(b<<(32 - a[4:0]))};
-7'b11_01111:res = {(b<<a[4:0])|(b>>(32 - a[4:0]))};
-
-//default case
-default:res = 32'd0;
-
+default:res = 32'd0;//Default case to prevent latches
 endcase
+
 zf = (res == 32'd0)?1'b1:1'b0;
-sf = res[31];
-end 
+sf = res;
+
+end
 endmodule
