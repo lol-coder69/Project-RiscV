@@ -34,7 +34,8 @@ wire a_signed = (opcode == imul_h) || (opcode == imul_hsU);
 wire b_signed = (opcode == imul_h);
 
 // Create 33-bit operands. 
-// If signed, replicate the sign bit (a[31]/b[31]). If unsigned, pad with 0.
+  // If signed, replicate the sign bit (a[31]/b[31])
+  //If unsigned, pad with 0.
 wire signed [32:0] imul_a = {a_signed&a[31], a};
 wire signed [32:0] imul_b = {b_signed&b[31], b};
 
