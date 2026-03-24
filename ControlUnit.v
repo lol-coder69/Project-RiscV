@@ -4,16 +4,16 @@ module ControlUnit(
     input wire [6:0] opcode,
     // Datapath Control Signals
     output reg PCWrite,
-    output reg PCWrite_Cond,  // Enables writing to the Program Counter
-    output reg AddrSlc, // Selects Memory Address: 0=PC (Fetch), 1=Result (Mem)
-    output reg MemWrite, // Enables Memory Write
-    output reg IRWrite, // Enables writing to the Instruction Register
+    output reg PCWrite_Cond,      // Enables writing to the Program Counter
+    output reg AddrSlc,       // Selects Memory Address: 0=PC (Fetch), 1=Result (Mem)
+    output reg MemWrite,     // Enables Memory Write
+    output reg IRWrite,      // Enables writing to the Instruction Register
     output reg [1:0] Res, // Selects what goes back to RegFile (00=ALU, 01=DataMem, 10=ALUOut)
-    output reg ALU_SlcA, // ALU Operand A: 0=PC, 1=Register A
+    output reg ALU_SlcA,      // ALU Operand A: 0=PC, 1=Register A
     output reg [1:0] ALU_SlcB,// ALU Operand B: 00=Reg B, 01=Imm, 10=4 (for PC+4)
     output reg [1:0] ImmSrc, // Immediate formatting (00=I, 01=S, 10=B, 11=J)
-    output reg RegWrite, // Enables writing to the Register File
-    output reg [1:0] ALUOp // Sent to ALU Decoder to determine specific operation
+    output reg RegWrite,     // Enables writing to the Register File
+    output reg [1:0] ALUOp   // Sent to ALU Decoder to determine specific operation
 );
     // State Encodings (Using standard binary encoding for simplicity)
     localparam FETCH = 4'd0;
@@ -140,9 +140,9 @@ module ControlUnit(
                 ALUOp = 2'b10;  // R-Type operation (Tells ALU Decoder to look at funct3/7)
             end
             EXECI:begin
-                ALU_SlcA = 1'b1; // Register rs1
-                ALU_SlcB = 2'b01; // Immediate
-                ALUOp = 2'b11; // I-Type operation
+                ALU_SlcA = 1'b1;   // Register rs1
+                ALU_SlcB = 2'b01;  // Immediate
+                ALUOp = 2'b11;  // I-Type operation
             end
             ALUWB: begin
                 Res = 2'b00; // ALU Output
@@ -161,6 +161,7 @@ module ControlUnit(
                 ALUOp = 2'b00; // Add (PC + Immediate) for jump target
                 PCWrite = 1'b1; // Unconditional jump
                 Res = 2'b10; // Route PC+4 back to RegFile
+                RegWrite = 1'b1; //saves the register write address
             end
         endcase
     end
