@@ -24,24 +24,6 @@ localparam Asl = 7'b000_1111; //Arithmetic shift Left
 localparam Or = 7'b000_0110;
 localparam And = 7'b000_0111;
 
-localparam imul = 7'b001_0000;
-localparam imul_h = 7'b001_0001;
-localparam imul_hsU = 7'b001_0010;
-localparam imul_hU = 7'b001_0011;
-
-// Determine if operands should be sign-extended based on opcode
-wire a_signed = (opcode == imul_h) || (opcode == imul_hsU);
-wire b_signed = (opcode == imul_h);
-
-// Create 33-bit operands. 
-  // If signed, replicate the sign bit (a[31]/b[31])
-  //If unsigned, pad with 0.
-wire signed [32:0] imul_a = {a_signed&a[31], a};
-wire signed [32:0] imul_b = {b_signed&b[31], b};
-
-// Perform a SINGLE 66-bit signed multiplication
-wire signed [65:0] Prod = (imul_a*imul_b);
-
 always@(*)begin
 cf = 1'b0;
 
@@ -73,17 +55,51 @@ Asl:res = $signed(a) <<< b[4:0];
 Slt:res = {31'd0,lt};
 SltU:res = {31'd0,ult};
 
-//RV32M Multiplication Operations
-imul:res = Prod[31:0]; // Lower 32 bits are the same for signed/unsigned
-imul_h:res = Prod[63:32]; // High 32 bits (Signed x Signed)
-imul_hsU:res = Prod[63:32]; // High 32 bits (Signed x Unsigned)
-imul_hU:res = Prod[63:32]; // High 32 bits (Unsigned x Unsigned)
-
 default:res = 32'd0;//Default case to prevent latches
 endcase
 
 zf = (res == 32'd0)?1'b1:1'b0;
 sf = res[31];
+
+end
+endmodule
+
+//separate module for 32-bit multiplication and division
+module RV32M(
+input [2:0] rv32m_in,
+input [31:0] op1,
+input [31:0] op2,
+output reg [31:0] res
+);
+localparam MUL = 3'b000;
+localparam MULH = 3'b001;
+localparam MULH_SU = 3'b010;
+localparam MULH_U = 3'b011;
+localparam DIV = 3'b100;
+localparam DIV_U = 3'b101;
+localparam REM = 3'b110;
+localparam REM_U = 3'b111;
+
+wire op1signed = (rv32m_in == MULH) || (rv32m_in == MULH_SU);
+wire op2signed = (rv32m_in == MULH);
+wire signed [32:0] op1_ext = {op1signed & op1, op1};
+wire signed [32:0] op2_ext = {op2signed & op2, op2};
+wire signed [65:0] product = (op1_ext * op2_ext);
+
+always @(*) begin
+case(rv32m_in)
+MUL:res = product[31:0];
+MULH:res = product[63:32];
+MULH_SU:res = product[63:32];
+MULH_U:res = product[63:32];
+//Division and remainder
+DIV:res = (op2==0)?32'hFFFFFFFF:($signed(op1)/$signed(op1));
+DIV_U:res = (op2==0)?32'hFFFFFFFF:(op1/op2);
+REM:res = (op2==0)?op1:($signed(op1)%$signed(op2));
+REM_U:res = (op2==0)?op1:(op1%op2);
+//default case
+default:res = 32'd0;
+endcase
 
 end
 endmodule
