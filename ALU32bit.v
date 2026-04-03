@@ -93,7 +93,7 @@ MULH:res = product[63:32];
 MULH_SU:res = product[63:32];
 MULH_U:res = product[63:32];
 //Division and remainder
-DIV:res = (op2==0)?32'hFFFFFFFF:($signed(op1)/$signed(op1));
+DIV:res = (op2==0)?32'hFFFFFFFF:($signed(op1)/$signed(op2));
 DIV_U:res = (op2==0)?32'hFFFFFFFF:(op1/op2);
 REM:res = (op2==0)?op1:($signed(op1)%$signed(op2));
 REM_U:res = (op2==0)?op1:(op1%op2);
