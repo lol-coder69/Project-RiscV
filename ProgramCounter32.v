@@ -4,7 +4,7 @@ output reg [31:0] PC_out,
 input Clock,
 input RST,
 input PC_write,
-input PC_enable
+input PC_enable //enable port
 );
 
 initial begin
