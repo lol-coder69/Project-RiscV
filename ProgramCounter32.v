@@ -3,7 +3,8 @@ input [31:0] PC_in,
 output reg [31:0] PC_out,
 input Clock,
 input RST,
-input PC_write
+input PC_write,
+input PC_enable
 );
 
 initial begin
