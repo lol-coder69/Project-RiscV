@@ -106,14 +106,14 @@ case(state)
 FETCH:begin
 AddrSlc  = 1'b0; //Read from PC
 IRWrite = 1'b1; //Save instruction to IR
-ALU_SlcA = 1'b0; //PC
+ALU_SlcA = 2'b00; //PC
 ALU_SlcB = 2'b10; //Constant 4
 ALUOp = 2'b00; //Add (PC + 4)
 Res = 2'b10; //Route ALU Result
 PCWrite = 1'b1; //Update PC
 end
 DECODE:begin
-ALU_SlcA = 1'b0; //PC
+ALU_SlcA = 2'b01; //PC
 ALU_SlcB = 2'b01; //Immediate
 ALUOp = 2'b00; //Add(Calculate Branch Target just in case)
 end
@@ -156,12 +156,11 @@ Res = 2'b00;
 PCWrite_Cond = 1'b1;
 end
 JAL:begin
-ALU_SlcA = 1'b0; //PC
-ALU_SlcB = 2'b11; //Immediate(Wait, ensure ImmSrc is 2'b11 for J-type)
+ALU_SlcA = 2'b01; //PC
+ALU_SlcB = 2'b10; //Immediate(Wait, ensure ImmSrc is 2'b11 for J-type)
 ALUOp = 2'b00; // Add (PC + Immediate) for jump target
 PCWrite = 1'b1; // Unconditional jump
-Res = 2'b10; // Route PC+4 back to RegFile
-RegWrite = 1'b1; //saves the register write address
+Res = 2'b00; // Route PC+4 back to RegFile
 end
 endcase
     end
