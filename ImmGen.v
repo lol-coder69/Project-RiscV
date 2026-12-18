@@ -8,7 +8,7 @@ case(instruct[6:0])
 7'b0010011: begin //Type-I Instructions
 case(instruct[14:12])
 3'b001,3'b101: Imm_Out = {27'b0, instruct[24:20]};
-default: Imm_Out = {{20{insruct[31]}}, instruct[31:20]};
+default: Imm_Out = {{20{instruct[31]}}, instruct[31:20]};
 endcase
 end
 7'b0000011,7'b1100111:begin //Load Instruction
