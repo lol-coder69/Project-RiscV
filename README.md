@@ -1,2 +1,1 @@
-Update needed in RV32M isa module in ALU32bit.v(signed Extension mismatch)
-(in progress)
+Currently working on ISA bugs and FPGA synthesis issues(active in progress)
