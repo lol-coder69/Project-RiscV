@@ -55,7 +55,7 @@ module RISCV_Core #(
         .Clock (clk),
         .RST (rst),
         .PC_write (PCEn),
-        .PC_in (Result),
+        .PC_in ({Result[31:1],1'b0}),
         .PC_out (PC)
     );
     assign MemAddr = (AddrSlc == 1'b0) ? PC : Result; //Unified Instruction & Data Memory
@@ -72,10 +72,10 @@ module RISCV_Core #(
     
     always @(posedge clk) begin // Instruction Register & OldPC (both gated by IRWrite in FETCH)
         if (rst) begin
-            IR <= 32'h0000_0000;
+            IR    <= 32'h0000_0000;
             OldPC <= 32'h0000_0000;
         end else if (IRWrite) begin
-            IR <= ReadData;
+            IR    <= ReadData;
             OldPC <= PC;
         end
     end
@@ -137,9 +137,9 @@ module RISCV_Core #(
 
     always @(*) begin
         case (ALU_SlcB)
-            2'b00: SrcB = B;
-            2'b01: SrcB = Imm_Out;
-            2'b10: SrcB = 32'd4;
+            2'b00:   SrcB = B;
+            2'b01:   SrcB = Imm_Out;
+            2'b10:   SrcB = 32'd4;
             default: SrcB = 32'h0000_0000;
         endcase
     end
@@ -186,9 +186,9 @@ module RISCV_Core #(
     
     always @(*) begin  // Result Multiplexer (feeds PC_in, MemAddr, and RegFile WriteData)
         case (Res)
-            2'b00: Result = ALUOut;
-            2'b01: Result = MDR;
-            2'b10: Result = ExecResult;
+            2'b00:   Result = ALUOut;
+            2'b01:   Result = MDR;
+            2'b10:   Result = ExecResult;
             default: Result = 32'h0000_0000;
         endcase
     end
