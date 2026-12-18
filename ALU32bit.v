@@ -100,7 +100,7 @@ DIV:begin
 if(op2 == 32'd0)
 res = 32'hFFFF_FFFF;
 else if(division_ovf)
-res = 32'h0000_0000;
+res = 32'h8000_0000;
 else
 res = $signed(op1)/$signed(op2);
 end
