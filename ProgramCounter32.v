@@ -3,15 +3,14 @@ input [31:0] PC_in,
 output reg [31:0] PC_out,
 input Clock,
 input RST,
-input PC_write,
-input PC_enable
+input PC_write
 );
 
 always @(posedge Clock)begin
 //program counter always updates it result at rising edge of the clock
 //synchronous reset and gated PC update
 if(RST)begin
-PC_out <= 32'h00000000;
+PC_out <= 32'h0000_0000;
 end
 else if(PC_write)begin
 PC_out <= PC_in;
