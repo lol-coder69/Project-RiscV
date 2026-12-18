@@ -82,9 +82,12 @@ localparam REM_U = 3'b111;
 
 wire op1signed = (rv32m_in == MULH) || (rv32m_in == MULH_SU);
 wire op2signed = (rv32m_in == MULH);
-wire signed [32:0] op1_ext = {op1signed & op1, op1};
-wire signed [32:0] op2_ext = {op2signed & op2, op2};
+wire signed [32:0] op1_ext = {op1signed & op1[31], op1};
+wire signed [32:0] op2_ext = {op2signed & op2[31], op2};
 wire signed [65:0] product = (op1_ext * op2_ext);
+
+// RISC-V signed division overflow case
+wire division_ovf = (op1 == 32'h8000_0000) && (op2 == 32'hFFFF_FFFF);
 
 always @(*) begin
 case(rv32m_in)
@@ -93,13 +96,25 @@ MULH:res = product[63:32];
 MULH_SU:res = product[63:32];
 MULH_U:res = product[63:32];
 //Division and remainder
-DIV:res = (op2==0)?32'hFFFFFFFF:($signed(op1)/$signed(op2));
-DIV_U:res = (op2==0)?32'hFFFFFFFF:(op1/op2);
-REM:res = (op2==0)?op1:($signed(op1)%$signed(op2));
-REM_U:res = (op2==0)?op1:(op1%op2);
-//default case
-default:res = 32'd0;
-endcase
-
+DIV:begin
+if(op2 == 32'd0)
+res = 32'hFFFF_FFFF;
+else if(division_ovf)
+res = 32'h0000_0000;
+else
+res = $signed(op1)/$signed(op2);
 end
+DIV_U: res = (op2 == 32'd0) ? 32'hFFFF_FFFF : (op1/op2);
+REM:begin
+if(op2 == 32'd0)
+res = op1;
+else if(division_ovf)
+res = 32'd0;
+else
+res = $signed(op1)%$signed(op2);
+end
+REM_U:res = (op2 == 32'd0) ? op1: (op1%op2);
+default: res = 32'd0;
+endcase
+end 
 endmodule
