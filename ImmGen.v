@@ -1,5 +1,4 @@
 module ImmGenerator(
-input wire clock,
 input  wire[31:0] instruct,
 output  reg[31:0] Imm_Out
 );
